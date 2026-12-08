@@ -1,13 +1,17 @@
 {
   "configurations": [
     {
-      "name": "Linux",
+      "name": "linux-gcc-x64",
       "compilerPath": "/usr/bin/gcc",
       "intelliSenseMode": "linux-gcc-x64",
-      "cStandard": "c11",
+      "cStandard": "${default}",
       "defines": [
         "_POSIX_C_SOURCE=200809L"
-      ]
+      ],
+      "includePath": [
+        "${workspaceFolder}/**"
+      ],
+      "cppStandard": "${default}"
     },
     {
       "name": "Win32",

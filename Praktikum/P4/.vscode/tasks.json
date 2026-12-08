@@ -1,0 +1,28 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build Gamepeer",
+            "type": "process",
+            "command": "/usr/bin/gcc",
+            "args": [
+                "-Wall",
+                "-Wextra",
+                "-g",
+                "${workspaceFolder}/gamepeer.c",
+                "${workspaceFolder}/4clib.c",
+                "${workspaceFolder}/cblib.c",
+                "-o",
+                "${workspaceFolder}/gamepeer"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": ["$gcc"]
+        }
+    ]
+}
