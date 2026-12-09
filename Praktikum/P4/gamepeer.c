@@ -19,11 +19,12 @@ enum state { MY_TURN, WAIT_ACK, WAIT_MOVE, GAME_OVER };
 
 static enum state state;
 static int fd, player;
+static int ack_timeout = 1000;
 
 /* One sequence number for both players, starting at 1. */
-static uint32_t next_seq = 1, pending_seq;
+static uint32_t next_seq = 0, pending_seq;
 static uint8_t pending_move[12];
-static uint8_t remote_columns[MAX_MOVES + 1];
+static uint8_t remote_columns[MAX_MOVES];
 
 static int retries;
 static struct timer *ack_timer;
@@ -142,7 +143,7 @@ static void send_heartbeat(void)
 
 static int finished(void)
 {
-    return winner() != 0 || next_seq == MAX_MOVES + 1;
+    return winner() != 0 || next_seq == MAX_MOVES;
 }
 
 static void finish_or_wait(enum state next)
@@ -173,7 +174,8 @@ static void on_timeout(void *arg)
     retries++;
     puts("ACK timeout: retransmitting MOVE");
     Send(fd, pending_move, sizeof pending_move);
-    start_timer(ack_timer, ACK_TIMEOUT);
+    ack_timeout += ack_timeout;
+    start_timer(ack_timer, ack_timeout);
 }
 
 static void on_heartbeat(void *arg)
@@ -183,6 +185,7 @@ static void on_heartbeat(void *arg)
     if (heartbeat_pending) // Wenn bereits ein Heartbeat gesendet wurde, aber keine Antwort kam
     {
         missed_heartbeats++;
+        puts("Heartbeats...");
         if (missed_heartbeats >= MAX_MISSED_HEARTBEATS)
         {
             if (state == GAME_OVER)
@@ -212,8 +215,9 @@ static void on_input(void *arg)
     // Wandelt imput in zahlen um
     if (n == 0 || ch == 'q')
         exit(EXIT_SUCCESS);
-    if (ch < '0' || ch > '6')
+    if (ch < '0' || ch > '6') {
         return;
+    }
 
     int col = ch - '0';
     if (state != MY_TURN || !valid_move(col))
@@ -234,8 +238,10 @@ static void on_input(void *arg)
 
     state = WAIT_ACK;
     retries = 0;
+    ack_timeout = ACK_TIMEOUT;
+
     Send(fd, pending_move, sizeof pending_move);
-    start_timer(ack_timer, ACK_TIMEOUT);
+    start_timer(ack_timer, ack_timeout);
 }
 
 /* ---------- Incoming messages ---------- */
@@ -252,17 +258,16 @@ static void handle_ack(uint32_t seq)
 static void handle_move(uint32_t seq, uint8_t col)
 {
     /* Previously accepted remote moves are acknowledged again. */
-    if (seq >= 1 && seq < next_seq && seq <= MAX_MOVES &&
-        remote_columns[seq] == col + 1)
+    if (seq < next_seq && seq <= MAX_MOVES)
     {
         send_ack(seq);
         return;
     }
 
-    if ((state != WAIT_MOVE && state != WAIT_ACK) ||
-        seq != next_seq || seq > MAX_MOVES || finished() || !valid_move(col))
+    if ((state != WAIT_MOVE && state != WAIT_ACK) || seq != next_seq ||seq > MAX_MOVES || finished() || !valid_move(col))
     {
         send_error(INVALID_MOVE, 0, 0, seq);
+        printf("%d", col);
         puts("Invalid remote MOVE");
         return;
     }

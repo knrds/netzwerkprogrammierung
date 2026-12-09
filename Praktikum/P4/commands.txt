@@ -1,0 +1,16 @@
+./gamepeer 5000 127.0.0.1 5001 1
+
+./gamepeer 5001 127.0.0.1 5000 2
+
+
+
+./gamepeer  5001            127.0.0.                   5000                 2
+Programm    Eigener Port    IP- Adresse des Gegners    Port des Gegners     Player 2
+
+
+
+ifconfig
+
+ping -c 3 192.168.1.20
+
+./gamepeer 5000 192.168.1.20 5001 1

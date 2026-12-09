@@ -82,7 +82,7 @@ init_cblib(void)
 	for (i = 0; i < FD_SETSIZE; i++) {
 		cb[i].fd = -1;
 		cb[i].callback = (void (*)(void *))dummy;
-		cb[i].arg = (void *) (&cb[i].fd);	
+		cb[i].arg = (void *) (&cb[i].fd);
 	}
 }
 
@@ -450,19 +450,19 @@ handle_event(void)
 	print_timers();
 #endif
 	timer = timer_list;
-	if ((timer != NULL) && (timeval_before(&timer->stop_time, &now))) { // Ist Timer bereits ausgelaufen?
+	if ((timer != NULL) && (timeval_before(&timer->stop_time, &now))) {
 #ifdef DEBUG
 		fprintf(stderr, "Handling timer event (%.*s) which should have already be handled.\n", MAX_DESCRIPTION_LENGTH, timer->description);
 #endif
-		stop_timer(timer); // Aus liste der aktiven Timer entfernen
-		(*timer->callback)(timer->arg); // Callback mit arguemten aufrufen 
+		stop_timer(timer);
+		(*timer->callback)(timer->arg);
 		return;
 	}
 
-	if (timer != NULL) { // Verbleibende Timerzeit berechnen  
+	if (timer != NULL) {
 		timeout.tv_sec = timer->stop_time.tv_sec - now.tv_sec;
 		timeout.tv_usec = timer->stop_time.tv_usec - now.tv_usec;
-		if (timeout.tv_usec < 0) { // Umwandlung von Sek zu Mikrosekunden
+		if (timeout.tv_usec < 0) {
 			timeout.tv_sec--;
 			timeout.tv_usec += 1000000;
 		}
@@ -478,13 +478,13 @@ handle_event(void)
 	fprintf(stderr, "handle_event reacts at time %u:%u.\n", (unsigned int)now.tv_sec, (unsigned int)now.tv_usec);
 #endif
 
-	if (n == 0) { // Timer ausgelaufen
+	if (n == 0) {
 		stop_timer(timer);
 #ifdef DEBUG
 		fprintf(stderr, "Handling timer event (%.*s).\n", MAX_DESCRIPTION_LENGTH, timer->description);
 #endif
-		(*timer->callback)(timer->arg); // Callback mit arguemten aufrufen
-	} else { // Prüfen, welche Datei-Deskriptoren bereit sind und die entsprechenden Callback-Funktionen aufrufen
+		(*timer->callback)(timer->arg);
+	} else if (n > 0) {
 		for (i = 0; i < FD_SETSIZE; i++) {
 			if ((cb[i].fd >= 0) && FD_ISSET(cb[i].fd, &rset)) {
 #ifdef DEBUG
